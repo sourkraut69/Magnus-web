@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+const deploy = await readFile(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
 
 function functionSource(name, nextName) {
   const start = html.indexOf('function ' + name + '(');
@@ -69,4 +70,9 @@ test('service worker only caches the app shell and preserves other app caches', 
   assert.match(sw, /assetPaths\.includes\(url\.pathname\)/);
   assert.match(sw, /key\.startsWith\('magnus-teachme-'\)/);
   assert.doesNotMatch(sw, /caches\.put\(e\.request/);
+});
+
+test('public Pages deployment is restricted to main with job-scoped permissions', () => {
+  assert.match(deploy, /if: github\\.ref == 'refs\\/heads\\/main'/);
+  assert.match(deploy, /permissions:\\n      contents: read\\n      pages: write\\n      id-token: write/);
 });
