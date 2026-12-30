@@ -14,7 +14,7 @@ test('public MAGNUS site is a valid English HTML document', () => {
 
 test('public site does not load unreviewed third-party scripts', () => {
   assert.doesNotMatch(html, /<script[^>]+src=/i);
-  const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
   for (const match of scripts) assert.doesNotThrow(() => new vm.Script(match[1]));
 });
 
