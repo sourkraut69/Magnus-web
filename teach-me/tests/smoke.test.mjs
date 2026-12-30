@@ -73,6 +73,6 @@ test('service worker only caches the app shell and preserves other app caches', 
 });
 
 test('public Pages deployment is restricted to main with job-scoped permissions', () => {
-  assert.match(deploy, /if: github\\.ref == 'refs\\/heads\\/main'/);
-  assert.match(deploy, /permissions:\\n      contents: read\\n      pages: write\\n      id-token: write/);
+  assert.ok(deploy.includes("if: github.ref == 'refs/heads/main'"));
+  assert.ok(deploy.includes("permissions:\n      contents: read\n      pages: write\n      id-token: write"));
 });
