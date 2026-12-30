@@ -1,0 +1,30 @@
+name: Validate MAGNUS changes
+on:
+  pull_request:
+    branches: [main, teach-me-prototype-v0.1]
+  push:
+    branches: [teach-me-prototype-v0.1]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check whitespace errors
+        if: github.event_name == 'pull_request'
+        run: git diff --check ${{ github.event.pull_request.base.sha }}...HEAD
+      - name: Run Teach Me smoke tests
+        working-directory: teach-me
+        run: node --test tests/*.test.mjs
